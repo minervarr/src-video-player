@@ -5,13 +5,11 @@ cmake_minimum_required(VERSION 3.22.1)
 # have one project() rather than two.
 project(video_player C CXX)
 
-# ---- Shared first-party libraries (T30): ONE checkout of each, next to the apps, never a per-app copy.
-# Siblings of this repository: src_VkCanvasLbLaw, src_VulkanFontEngine, src_VkCompute.
-# Override any of them with -DVK_CANVAS_DIR=... -DFONT_ENGINE_DIR=... -DVKC_DIR=...
-get_filename_component(MINERVARR_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
-set(VK_CANVAS_DIR   "${MINERVARR_ROOT}/src_VkCanvasLbLaw"   CACHE PATH "src_VkCanvasLbLaw checkout (shared)")
-set(FONT_ENGINE_DIR "${MINERVARR_ROOT}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine checkout (shared)")
-set(VKC_DIR         "${MINERVARR_ROOT}/src_VkCompute"         CACHE PATH "src_VkCompute checkout (shared, optional)")
+# ---- Bundled first-party libraries: submodules of THIS repository, named like their repos.
+# src_VkCanvasLbLaw brings src_VulkanFontEngine as its own submodule (git submodule update --init --recursive).
+# src_VkCompute is not used by this player. Override with -DVK_CANVAS_DIR=... -DFONT_ENGINE_DIR=...
+set(VK_CANVAS_DIR   "${CMAKE_CURRENT_LIST_DIR}/src_VkCanvasLbLaw" CACHE PATH "src_VkCanvasLbLaw (bundled submodule)")
+set(FONT_ENGINE_DIR "${VK_CANVAS_DIR}/src_VulkanFontEngine"        CACHE PATH "src_VulkanFontEngine (bundled inside src_VkCanvasLbLaw)")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -112,10 +110,10 @@ if(VP_BUILD_DESKTOP AND NOT _vp_desktop_ok)
         "missing (wayland-client, vulkan, slangc).")
 endif()
 if(VP_BUILD_DESKTOP)
-    if(NOT EXISTS ${VK_CANVAS_DIR}/CMakeLists.txt AND NOT EXISTS ${VK_CANVAS_DIR}/core/CMakeLists.txt)
+    if(NOT EXISTS ${VK_CANVAS_DIR}/CMakeLists.txt)
         message(FATAL_ERROR
-            "${VK_CANVAS_DIR} not found. src_VkCanvasLbLaw, src_VulkanFontEngine and src_VkCompute are shared checkouts that live NEXT TO this app.\n"
-            "Clone them beside it, or pass -DVK_CANVAS_DIR=... -DFONT_ENGINE_DIR=...")
+            "${VK_CANVAS_DIR} not found: run git submodule update --init --recursive, "
+            "or pass -DVK_CANVAS_DIR=... -DFONT_ENGINE_DIR=...")
     endif()
     message(STATUS "VideoPlayer: building the desktop player")
     add_subdirectory(gui)

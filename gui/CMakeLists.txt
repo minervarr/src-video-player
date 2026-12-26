@@ -18,11 +18,14 @@ set(APP_SHELL_EXTRA_INCLUDE ${REPO_ROOT}/generated)
 add_subdirectory(${REPO_ROOT}/src_AudioEngine ${CMAKE_BINARY_DIR}/audio_engine)
 # The font engine is its own submodule, found by vk_canvas through FONT_ENGINE_DIR.
 set(FONT_ENGINE_DIR ${FONT_ENGINE_DIR} CACHE PATH "" FORCE)
-add_subdirectory(${VK_CANVAS_DIR}/core ${CMAKE_BINARY_DIR}/vk_canvas_core)
-# The Wayland window, display and surface provider the Host drives.
-add_subdirectory(${VK_CANVAS_DIR}/platform/linux
-                 ${CMAKE_BINARY_DIR}/vk_canvas_wayland)
+add_subdirectory(${VK_CANVAS_DIR} ${CMAKE_BINARY_DIR}/vk_canvas_core)
 add_subdirectory(${VK_CANVAS_DIR}/app_shell ${CMAKE_BINARY_DIR}/app_shell)
+# The Wayland window, display and Host are platform GLUE, not part of src_VkCanvasLbLaw: this player has no
+# Linux platform repo (the desktop player is parked), so the working copy lives in test_VideoPlayer/glue/linux.
+# Override with -DVP_LINUX_GLUE_DIR=<dir holding a copy of glue/linux>. Added AFTER the engine and app_shell.
+get_filename_component(_vp_root "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+set(VP_LINUX_GLUE_DIR "${_vp_root}/test_VideoPlayer/glue/linux" CACHE PATH "Wayland glue (copy of test_VkCanvasLbLaw/glue/linux)")
+add_subdirectory(${VP_LINUX_GLUE_DIR} ${CMAKE_BINARY_DIR}/vk_canvas_linux_build)
 target_include_directories(app_shell PUBLIC ${REPO_ROOT}/generated)
 
 # app_shell's Debug tests do add_dependencies(ui_metrics_test
