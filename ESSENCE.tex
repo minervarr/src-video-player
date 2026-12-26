@@ -1,0 +1,21 @@
+% SPDX-License-Identifier: AGPL-3.0-or-later
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[margin=2.2cm]{geometry}\usepackage{enumitem}
+\newcommand{\code}[1]{\texttt{#1}}
+\title{ESSENCE: src\_VideoPlayer}\date{2026-12-26}\author{}
+\begin{document}\maketitle
+\section*{What it is}
+The essential code of a Matroska/HDR video player, identical on every platform.
+\begin{itemize}[nosep]
+\item \code{include/core}, \code{src}: \code{video\_core}, a portable static library (C++17, no OS header, no Vulkan, no canvas): EBML/Matroska parser, demuxer, A/V clock, frame-period estimator, colour/shader parameters, player state machine. Configures with only a C++ compiler.
+\item \code{gui/}: the shared user interface (\code{player\_view}, \code{video\_layer}) written against the canvas library. It names no OS type. Following the workspace default, the GUI is the same on desktop and phone, so it lives here. \code{gui/CMakeLists.txt} is the optional Wayland desktop build (\code{VP\_BUILD\_DESKTOP=ON}; it has no decoder yet and plays nothing).
+\item \code{generated/ui\_min\_text\_size.gen.h}: stand-in for the generated minimum-text-size header, used by the GUI on every platform.
+\item \code{src\_AudioEngine} (submodule, named like its repo): FLAC decoding and the audio sinks. \code{assets/fonts} (submodule \code{assets-fonts}): the shared fonts the GUI ships.
+\end{itemize}
+\section*{What is deliberately not inside}
+Tests, the \code{mkvdump} tool, the Android build/run script and the Arch packaging (\code{test\_VideoPlayer}); manuals (\code{doc\_VideoPlayer}); everything Android (Gradle, Java activity, MediaCodec decoder, AAudio/FLAC output glue, shaders compiled into the APK, \code{main.cc}): \code{src\_android\_VideoPlayer}, which contains this repo as a submodule. Shared libraries \code{src\_VkCanvasLbLaw}, \code{src\_VulkanFontEngine}, \code{src\_VkCompute} are sibling checkouts located through \code{VK\_CANVAS\_DIR}, \code{FONT\_ENGINE\_DIR}, \code{VKC\_DIR}; they are not yet bundled as submodules because they are being refactored (to do once they are DONE).
+\section*{What each platform repo provides}
+Entry point and host (\code{ANativeActivity}/Wayland), hardware decoder, audio output, Gradle/CMake build, packaging, icons, permissions.
+\section*{How another application embeds it}
+Add this repo as a submodule, \code{add\_subdirectory} it (it defines \code{video\_core}), add \code{include} to the include path, link \code{video\_core}, and compile \code{gui/src/*.cc} with the canvas library.
+\end{document}

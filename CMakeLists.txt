@@ -21,29 +21,44 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # What this file is FOR.
 #
 # Android is the only host that builds a running player today, and it does not
-# come through here — android/CMakeLists.txt is its entry point, reached from
-# Gradle. This file exists so that core/ — the Matroska reader, the clock, the
-# state machine — can be built and TESTED on a desktop, without a phone, an
-# NDK, or a Vulkan device.
+# come through here: src_android_VideoPlayer/CMakeLists.txt is its entry point
+# (it contains this repo as a submodule). This file exists so that video_core
+# (the Matroska reader, the clock, the state machine) can be built and TESTED
+# on a desktop, without a phone, an NDK, or a Vulkan device.
 #
 # That is not a stopgap. A container regression must be reproducible in one
 # second on the machine you are typing on, and every rule in CLAUDE.md that
-# keeps core/ free of OS headers exists to make this build possible. When a
+# keeps video_core free of OS headers exists to make this build possible. When a
 # desktop HOST arrives later, it adds platform/linux/ and a gui/ target here;
-# nothing about core/ changes.
+# nothing about video_core changes.
 # ---------------------------------------------------------------------------
-
-if(NOT EXISTS ${VK_CANVAS_DIR}/core/CMakeLists.txt)
-    message(FATAL_ERROR
-        "${VK_CANVAS_DIR} not found. src_VkCanvasLbLaw, src_VulkanFontEngine and src_VkCompute are shared checkouts that live NEXT TO this app.\n"
-        "Clone them beside it, or pass -DVK_CANVAS_DIR=... -DFONT_ENGINE_DIR=...")
-endif()
 
 if(NOT WIN32)
     add_compile_options(-Wall)
 endif()
 
-add_subdirectory(core)
+# ---------------------------------------------------------------------------
+# video_core: the portable half of the player: Matroska, timing, state.
+#
+# Zero OS headers, zero Vulkan, zero Canvas. It parses, schedules and decides;
+# it never decodes and never draws. If this target ever needs an OS library on
+# its link line, something leaked in.
+# ---------------------------------------------------------------------------
+add_library(video_core STATIC
+    src/ebml.cpp
+    src/mkv.cpp
+    src/demux.cpp
+    src/clock.cpp
+    src/audio_clock.cpp
+    src/frame_period.cpp
+    src/shader_colour.cpp
+    src/player.cpp)
+target_include_directories(video_core PUBLIC include)
+if(MSVC)
+    target_compile_options(video_core PRIVATE /W3 /utf-8)
+else()
+    target_compile_options(video_core PRIVATE -Wall -Wextra)
+endif()
 
 # ── The desktop player ─────────────────────────────────────────────────────
 #
@@ -97,6 +112,11 @@ if(VP_BUILD_DESKTOP AND NOT _vp_desktop_ok)
         "missing (wayland-client, vulkan, slangc).")
 endif()
 if(VP_BUILD_DESKTOP)
+    if(NOT EXISTS ${VK_CANVAS_DIR}/CMakeLists.txt AND NOT EXISTS ${VK_CANVAS_DIR}/core/CMakeLists.txt)
+        message(FATAL_ERROR
+            "${VK_CANVAS_DIR} not found. src_VkCanvasLbLaw, src_VulkanFontEngine and src_VkCompute are shared checkouts that live NEXT TO this app.\n"
+            "Clone them beside it, or pass -DVK_CANVAS_DIR=... -DFONT_ENGINE_DIR=...")
+    endif()
     message(STATUS "VideoPlayer: building the desktop player")
     add_subdirectory(gui)
 else()

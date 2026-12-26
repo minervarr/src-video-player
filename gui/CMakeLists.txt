@@ -1,7 +1,7 @@
 # The desktop player.
 #
 # Everything here is the SAME source Android builds — player_view.cc,
-# video_layer.cc and core/ — plus a different Host and a different entry point.
+# video_layer.cc and video_core — plus a different Host and a different entry point.
 # That is the whole point of the seam: gui/ names no OS type, so a second host
 # is a link line rather than a port.
 #
@@ -14,8 +14,8 @@
 set(REPO_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/..)
 
 set(APP_SHELL_APP_NAME "video_player" CACHE STRING "" FORCE)
-set(APP_SHELL_EXTRA_INCLUDE ${REPO_ROOT}/android/generated)
-add_subdirectory(${REPO_ROOT}/framework/audio_engine ${CMAKE_BINARY_DIR}/audio_engine)
+set(APP_SHELL_EXTRA_INCLUDE ${REPO_ROOT}/generated)
+add_subdirectory(${REPO_ROOT}/src_AudioEngine ${CMAKE_BINARY_DIR}/audio_engine)
 # The font engine is its own submodule, found by vk_canvas through FONT_ENGINE_DIR.
 set(FONT_ENGINE_DIR ${FONT_ENGINE_DIR} CACHE PATH "" FORCE)
 add_subdirectory(${VK_CANVAS_DIR}/core ${CMAKE_BINARY_DIR}/vk_canvas_core)
@@ -23,7 +23,7 @@ add_subdirectory(${VK_CANVAS_DIR}/core ${CMAKE_BINARY_DIR}/vk_canvas_core)
 add_subdirectory(${VK_CANVAS_DIR}/platform/linux
                  ${CMAKE_BINARY_DIR}/vk_canvas_wayland)
 add_subdirectory(${VK_CANVAS_DIR}/app_shell ${CMAKE_BINARY_DIR}/app_shell)
-target_include_directories(app_shell PUBLIC ${REPO_ROOT}/android/generated)
+target_include_directories(app_shell PUBLIC ${REPO_ROOT}/generated)
 
 # app_shell's Debug tests do add_dependencies(ui_metrics_test
 # generate_ui_min_text_size), and that target normally comes from
@@ -41,11 +41,11 @@ target_include_directories(app_shell PUBLIC ${REPO_ROOT}/android/generated)
 # "generation" is a copy.
 if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND NOT ANDROID)
     file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/generated)
-    configure_file(${REPO_ROOT}/android/generated/ui_min_text_size.gen.h
+    configure_file(${REPO_ROOT}/generated/ui_min_text_size.gen.h
                    ${CMAKE_BINARY_DIR}/generated/ui_min_text_size.gen.h COPYONLY)
     add_custom_target(generate_ui_min_text_size
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            ${REPO_ROOT}/android/generated/ui_min_text_size.gen.h
+            ${REPO_ROOT}/generated/ui_min_text_size.gen.h
             ${CMAKE_BINARY_DIR}/generated/ui_min_text_size.gen.h)
 endif()
 
@@ -71,7 +71,7 @@ add_executable(video_player
 
 target_include_directories(video_player PRIVATE
     ${REPO_ROOT}/gui/src
-    ${REPO_ROOT}/framework/audio_engine)
+    ${REPO_ROOT}/src_AudioEngine)
 
 target_link_libraries(video_player PRIVATE
     app_shell
