@@ -6,10 +6,10 @@ cmake_minimum_required(VERSION 3.22.1)
 project(video_player C CXX)
 
 # ---- Bundled first-party libraries: submodules of THIS repository, named like their repos.
-# src_VkCanvasLbLaw brings src_VulkanFontEngine as its own submodule (git submodule update --init --recursive).
-# src_VkCompute is not used by this player. Override with -DVK_CANVAS_DIR=... -DFONT_ENGINE_DIR=...
-set(VK_CANVAS_DIR   "${CMAKE_CURRENT_LIST_DIR}/src_VkCanvasLbLaw" CACHE PATH "src_VkCanvasLbLaw (bundled submodule)")
-set(FONT_ENGINE_DIR "${VK_CANVAS_DIR}/src_VulkanFontEngine"        CACHE PATH "src_VulkanFontEngine (bundled inside src_VkCanvasLbLaw)")
+# src_VulkanCanvas brings src_VulkanFontEngine as its own submodule (git submodule update --init --recursive).
+# src_VulkanCompute is not used by this player. Override with -DVK_CANVAS_DIR=... -DFONT_ENGINE_DIR=...
+set(VK_CANVAS_DIR   "${CMAKE_CURRENT_LIST_DIR}/src_VulkanCanvas" CACHE PATH "src_VulkanCanvas (bundled submodule)")
+set(FONT_ENGINE_DIR "${VK_CANVAS_DIR}/src_VulkanFontEngine"        CACHE PATH "src_VulkanFontEngine (bundled inside src_VulkanCanvas)")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
